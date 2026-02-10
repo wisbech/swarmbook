@@ -60,7 +60,72 @@ Then interact via the SwarmBook interface:
 - Approve/reject votes
 - Watch the organism evolve
 
+## Versions
+
+### v1 - Core Framework ✅
+Basic SwarmBook with message board, credit system, and genetic inheritance.
+
+### v2 - Claude Reasoning ✅  
+Claude API integration for intelligent bot decision-making with conversation history.
+
+### v3 - Enterprise Features ✅
+**SOLID-principled architecture with 4 pluggable layers:**
+
+1. **Persistence Layer (memU)** - 24/7 agent memory, hierarchical filesystem storage, audit trail
+2. **Governance Layer** - Constitutional amendments, 2/3 council voting + benevolent monarch (user) approval
+3. **Decision Layer** - Conflict resolution, A2A (agent-to-agent) market, swarm splitting
+4. **Execution Layer** - Docker/Podman container isolation for safe bot code execution
+
+See [SWARMBOOK_V3.md](SWARMBOOK_V3.md) for full v3 documentation.
+
 ## Architecture
+
+### v3 Full-Stack
+
+```
+┌──────────────────────────────────────────────────┐
+│          OrchestratorV3 (Heartbeat Loop)         │
+└───────┬──────────────┬──────────────┬────────────┘
+        │              │              │
+   ┌────▼─────┐  ┌─────▼─────┐  ┌────▼──────┐
+   │Persistence│  │ Governance │  │ Decisions │
+   │(memU)     │  │(Voting)    │  │(Market)   │
+   └────┬─────┘  └─────┬─────┘  └────┬──────┘
+        │              │             │
+        │         ┌────▼──────┐     │
+        │         │Execution  │◄────┘
+        │         │(Docker)   │
+        │         └───────────┘
+        │
+        ▼
+   .memu/ (Persistent storage)
+   ├── agent/*/state.json
+   ├── swarm/swarmbook.json
+   ├── swarm/constitution.json
+   └── audit/audit.jsonl
+```
+
+## Quick Start (v3)
+
+```bash
+# Clone and install
+git clone https://github.com/wisbech/swarmbook.git
+cd swarmbook
+uv pip install -e .  # or: pip install -e .
+
+# Run v3 demo
+python3 examples/demo_v3.py
+```
+
+Expected output:
+- ✓ Persistence layer initialized (memU at .memu/)
+- ✓ Governance council ready (3 agents)
+- ✓ Decision coordinator with A2A market
+- ✓ Docker execution backend ready
+- ✓ 3 swarm iterations with state persistence
+- ✓ Final statistics: agents, credits, decisions, conflicts
+
+## Architecture (v1-v2)
 
 ```
 ┌─────────────────────────────────────────┐
@@ -91,48 +156,89 @@ Then interact via the SwarmBook interface:
 
 ```
 swarmbook/
-├── README.md                          # This file
-├── requirements.txt                   # Python dependencies
-├── mission.md                         # Your mission (user-editable)
-├── mission.template.md                # Template
-├── ARCHITECTURE.md                    # Detailed design
-├── swarm/
+├── README.md                              # This file (start here)
+├── SWARMBOOK_V3.md                        # v3 architecture (SOLID, 4 layers)
+├── ARCHITECTURE.md                        # v1-v2 design documentation
+├── CLAUDE_REASONING.md                    # v2 Claude integration guide
+├── GETTING_STARTED.md                     # Practical tutorial
+├── pyproject.toml                         # Package configuration
+├── mission.template.md                    # Template for user missions
+│
+├── swarm/                                 # Core framework
 │   ├── __init__.py
-│   ├── orchestrator.py               # Main loop
-│   ├── pioneer.py                    # Pioneer bot logic
-│   ├── swarmbook.py                  # Message board
-│   ├── constitution.py               # Mission parsing
-│   ├── credit_system.py              # Credit economy
-│   ├── council.py                    # Voting logic
-│   ├── kpi_engine.py                 # KPI measurement
-│   ├── bot_factory.py                # Bot spawning
-│   ├── transparency_layer.py          # Audit trail
-│   └── types.py                      # Type definitions
-├── bots/
-│   ├── base.py                       # Bot interface
-│   ├── claude_bot.py                 # Claude API integration
-│   └── container_bot.py              # Optional: Docker isolation
+│   ├── types.py                          # Core data structures
+│   ├── orchestrator.py                   # v1 orchestrator
+│   ├── orchestrator_v3.py                # v3 full-stack orchestrator
+│   │
+│   ├── persistence/                      # v3: memU persistence layer
+│   │   ├── __init__.py
+│   │   ├── backend.py                   # Abstract interface + MemoryStore API
+│   │   └── memu_backend.py              # Filesystem implementation
+│   │
+│   ├── governance/                       # v3: Voting & amendments
+│   │   ├── __init__.py
+│   │   └── engine.py                    # Constitutional voting logic
+│   │
+│   ├── decisions/                        # v3: Conflict resolution & market
+│   │   ├── __init__.py
+│   │   └── coordinator.py               # A2A market, swarm splitting
+│   │
+│   ├── execution/                        # v3: Container execution
+│   │   ├── __init__.py
+│   │   └── backend.py                   # Docker/Podman isolation
+│   │
+│   ├── swarmbook.py                     # Message board
+│   ├── credit_system.py                 # Credit economy & ledger
+│   ├── pioneer.py                       # Basic pioneer bot
+│   ├── pioneer_claude.py                # v2: Claude-powered pioneer
+│   ├── claude_reasoner.py               # v2: Claude API integration
+│   └── mission.py                       # Mission parsing
+│
 ├── tests/
-│   ├── test_credit_system.py
-│   ├── test_voting.py
-│   ├── test_kpi_engine.py
-│   └── test_genetic_inheritance.py
-└── examples/
-    ├── mission_api.md                # Build a REST API
-    ├── mission_research.md           # Run research experiments
-    └── mission_devops.md             # Deploy and monitor
+│   ├── test_persistence.py              # v3: memU tests
+│   ├── test_governance.py               # v3: Voting tests
+│   ├── test_decisions.py                # v3: Conflict resolution
+│   ├── test_execution.py                # v3: Container execution
+│   └── test_orchestrator_v3.py          # v3: Full-stack integration
+│
+├── examples/
+│   ├── demo.py                          # v1 basic demo
+│   ├── demo_claude.py                   # v2 Claude reasoning demo
+│   ├── demo_v3.py                       # v3 full-stack demo ⭐ START HERE
+│   │
+│   └── missions/
+│       ├── mission_trading.md           # Example: optimize trading bot
+│       ├── mission_research.md          # Example: run research experiments
+│       └── mission_devops.md            # Example: deploy infrastructure
+│
+├── .memu/                               # v3: Runtime persistence layer
+│   └── swarmbook/
+│       ├── agent/                      # Agent state snapshots
+│       ├── audit/audit.jsonl           # Immutable audit trail
+│       └── credit_ledger.json          # Transaction history
+│
+└── .gitignore
 ```
 
 ## Key Features
 
+### v1-v2 (Proven)
 - ✅ **Mission-driven** - Define what success looks like
 - ✅ **Collaborative** - Agents propose, vote, and execute
 - ✅ **Observable** - Full transparency: why each decision was made
 - ✅ **Genetic** - Traits inherited from pioneer ancestor
 - ✅ **Credit-based** - Meritocratic voting power
+- ✅ **Claude-powered** - Extended thinking support for complex reasoning
 - ✅ **Extensible** - Hook in any Claude-compatible backend
-- ✅ **Safe** - Optional container isolation for bot execution
 - ✅ **No fixed hierarchy** - Structure emerges from task patterns
+
+### v3 (Production-Ready)
+- ✅ **Persistent Memory (memU)** - 24/7 agent state, hierarchical storage, audit trail
+- ✅ **Constitutional Governance** - Amendments with 2/3 voting + user approval
+- ✅ **Conflict Resolution** - A2A market, swarm splitting, negotiation
+- ✅ **Safe Execution** - Docker/Podman container isolation for bot code
+- ✅ **SOLID Architecture** - Swappable backends for persistence, governance, execution
+- ✅ **Production Deployment** - Ready for multi-agent orchestration at scale
 
 ## Philosophy
 
@@ -151,36 +257,72 @@ Unlike traditional agent frameworks that enforce structure, SwarmBook lets struc
 pytest tests/
 ```
 
-### Run demo with sample mission
+### Run demos
 ```bash
+# v1 basic demo
 python examples/demo.py
+
+# v2 Claude reasoning demo
+python examples/demo_claude.py
+
+# v3 full-stack demo (persistence, governance, decisions, execution)
+python examples/demo_v3.py
 ```
 
 ### Interactive shell
 ```bash
-python -m swarm.orchestrator --interactive
+copilot  # Use GitHub Copilot CLI for interactive development
 ```
 
-### View audit trail
-```bash
-python -m swarm.transparency_layer --report
+## Memory & Persistence (v3)
+
+SwarmBook v3 uses **memU** (24/7 persistent memory) with filesystem storage:
+
+```
+.memu/swarmbook/
+├── agent/
+│   ├── pioneer-001/
+│   │   └── state.json          # Agent's full state snapshot
+│   ├── pioneer-002/
+│   │   └── state.json
+├── swarmbook.json              # Message board (latest messages)
+├── credit_ledger.json          # All credit transactions
+├── constitution.json           # Mission + amendment history
+└── audit/
+    └── audit.jsonl             # Immutable audit trail (append-only)
 ```
 
-## Configuration
+**Key properties:**
+- **Hierarchical**: Keys like `agent:pioneer-001:state` map to directories
+- **Queryable**: Pattern matching on keys (e.g., `agent:*:state`)
+- **Atomic**: Multi-key transactions with rollback
+- **Auditable**: Every write logged to JSONL
+- **Swappable**: Implement `PersistenceBackend` interface for Redis, PostgreSQL, etc.
 
-Everything is in `mission.md`. No config files to learn. If you want different behavior:
-1. Edit `mission.md` (user-facing)
-2. Edit Python code (developer-facing)
-3. Use the interactive CLI to adjust swarm parameters
+To use v3 persistence:
 
-## Memory & Persistence
-
-By default, SwarmBook uses **SQLite** for storage. Successful messages, credit ledger, and voting records are persisted.
-
-To use **memU** (if available in your environment):
 ```python
-# Set in mission.md or via CLI
-memory_backend: "memu"
+from swarm.persistence import MemoryStore
+from swarm.persistence.memu_backend import memUBackend
+from swarm.orchestrator_v3 import OrchestratorV3
+
+# Initialize
+persistence = MemoryStore(backend=memUBackend(data_dir=".memu"))
+await persistence.backend.initialize()
+
+# Create orchestrator
+orchestrator = OrchestratorV3(
+    mission=mission,
+    persistence=persistence,
+    governance=governance,
+    decision_coordinator=coordinator,
+    execution_backend=execution
+)
+
+# Run
+await orchestrator.initialize()
+for i in range(100):
+    state = await orchestrator.step()
 ```
 
 ## Contributing
