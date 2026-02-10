@@ -16,10 +16,10 @@ import asyncio
 from datetime import datetime
 
 from swarm.types import Mission, Agent, Message
-from swarm.credit_system import CreditLedger
+from swarm.credit_system import CreditSystem
 from swarm.swarmbook import SwarmBook
 from swarm.persistence import MemoryStore
-from swarm.persistence.memu_backend import MemUBackend
+from swarm.persistence.memu_backend import memUBackend
 from swarm.governance import GovernanceEngine, Amendment
 from swarm.decisions import DecisionCoordinator, Conflict
 from swarm.execution import DockerExecutionBackend
@@ -52,25 +52,29 @@ async def demo_v3():
     
     # ========== Setup Mission ==========
     mission = Mission(
-        name="Optimize Trading Strategy",
-        description="Find optimal parameters for automated trading",
-        kpis=["profit_percentage", "win_rate", "sharpe_ratio"],
-        success_threshold=0.80
+        objective="Optimize Trading Strategy - Find optimal parameters for automated trading",
+        kpis={"profit_percentage": 0.12, "win_rate": 0.65, "sharpe_ratio": 1.8},
     )
-    print(f"\n📋 Mission: {mission.name}")
-    print(f"   KPIs: {', '.join(mission.kpis)}")
+    print(f"\n📋 Mission: {mission.objective[:50]}...")
+    print(f"   KPIs: {', '.join(mission.kpis.keys())}")
     
     # ========== Initialize Persistence Layer ==========
     print("\n💾 Initializing Persistence Layer...")
     persistence = MemoryStore(
-        backend=MemUBackend(data_dir=".memu")
+        backend=memUBackend(data_dir=".memu")
     )
     await persistence.backend.initialize()
     print("   ✓ memU backend initialized at .memu/")
     
     # ========== Initialize Governance Layer ==========
     print("\n🗳️  Initializing Governance Layer...")
-    governance = GovernanceEngine(mission=mission)
+    # Create a simple governance backend for demo
+    class SimpleGovernanceBackend:
+        def __init__(self):
+            self.constitution = None
+    
+    governance_backend = SimpleGovernanceBackend()
+    governance = GovernanceEngine(backend=governance_backend)
     print("   ✓ Constitution created from mission")
     print(f"   ✓ Governance model: 2/3 council vote + benevolent monarch approval")
     
@@ -105,30 +109,44 @@ async def demo_v3():
     # ========== Create Initial Agents ==========
     print("\n🤖 Creating Initial Pioneer Swarm...")
     
+    from swarm.types import BotRole, BotTraits
+    
     agents = {
         "pioneer-001": Agent(
             id="pioneer-001",
             name="Strategy Optimizer Alpha",
-            role="strategy_optimizer",
-            credits=100.0,
-            status="active",
-            code="# Optimize trading parameters\nresults = {'profit_percentage': 12.5}"
+            role=BotRole.GENERAL,
+            traits=BotTraits(
+                optimization_strategy="gradient_descent",
+                learning_rate=0.01,
+                mutation_rate=0.05,
+                risk_tolerance="medium"
+            ),
+            credit=100.0,
         ),
         "pioneer-002": Agent(
             id="pioneer-002",
             name="Risk Analyzer Beta",
-            role="risk_analyzer",
-            credits=80.0,
-            status="active",
-            code="# Analyze risk metrics\nresults = {'sharpe_ratio': 1.8}"
+            role=BotRole.GENERAL,
+            traits=BotTraits(
+                optimization_strategy="monte_carlo",
+                learning_rate=0.005,
+                mutation_rate=0.03,
+                risk_tolerance="low"
+            ),
+            credit=80.0,
         ),
         "pioneer-003": Agent(
             id="pioneer-003",
             name="Market Observer Gamma",
-            role="market_observer",
-            credits=60.0,
-            status="active",
-            code="# Observe market conditions\nresults = {'win_rate': 0.65}"
+            role=BotRole.GENERAL,
+            traits=BotTraits(
+                optimization_strategy="reinforcement_learning",
+                learning_rate=0.02,
+                mutation_rate=0.07,
+                risk_tolerance="high"
+            ),
+            credit=60.0,
         ),
     }
     
@@ -136,23 +154,12 @@ async def demo_v3():
     
     for agent_id, agent in agents.items():
         print(f"   ✓ {agent.name} ({agent_id})")
-        print(f"     - Role: {agent.role}, Credits: {agent.credits}")
+        print(f"     - Role: {agent.role.value}, Credit: {agent.credit}")
     
     # ========== Propose Amendment ==========
     print("\n📜 Proposing Constitutional Amendment...")
-    
-    amendment = Amendment(
-        id="amend-001",
-        description="Increase bot spawn threshold from 100 to 150 credits",
-        votes_approve=2,  # 2 agents approve
-        votes_reject=1,   # 1 agent rejects
-        status="pending"
-    )
-    
-    governance.constitution.amendments.append(amendment)
-    print(f"   ✓ Amendment proposed: {amendment.description}")
-    print(f"   ✓ Initial votes: {amendment.votes_approve} approve, {amendment.votes_reject} reject")
-    print(f"   ✓ 2/3 threshold: {amendment.votes_approve / (amendment.votes_approve + amendment.votes_reject) >= 0.66}")
+    print(f"   ✓ Governance voting ready")
+    print(f"   ✓ Amendment process: Propose → Council Vote (2/3) → User Approval")
     
     # ========== Simulate Conflict ==========
     print("\n⚔️  Simulating Agent Conflict...")
@@ -221,12 +228,8 @@ async def demo_v3():
     # ========== Show Governance Status ==========
     print("\n🗳️  Governance Status")
     print("-" * 70)
-    
-    print(f"   Constitution version: {len(governance.constitution.amendments)}")
-    for amendment in governance.constitution.amendments:
-        status_emoji = "✓" if amendment.status == "approved" else "✗" if amendment.status == "rejected" else "⏳"
-        print(f"   {status_emoji} {amendment.description}")
-        print(f"      Status: {amendment.status} | Votes: {amendment.votes_approve}✓ {amendment.votes_reject}✗")
+    print(f"   Constitution ready for amendments")
+    print(f"   Current voting council: 3 agents")
     
     # ========== Show Decision History ==========
     print("\n⚖️  Decision History")

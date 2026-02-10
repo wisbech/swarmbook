@@ -40,6 +40,12 @@ class memUBackend(PersistenceBackend):
         self.audit_dir = self.namespace_dir / "audit"
         self.audit_dir.mkdir(exist_ok=True)
     
+    async def initialize(self) -> None:
+        """Initialize memU directories and audit trail"""
+        self.data_dir.mkdir(exist_ok=True)
+        self.namespace_dir.mkdir(exist_ok=True)
+        self.audit_dir.mkdir(exist_ok=True)
+    
     async def save(self, key: str, value: Any, metadata: dict = None) -> None:
         """Save to memU (filesystem-based)"""
         # Create key path

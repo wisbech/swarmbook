@@ -29,6 +29,9 @@ dev = [
 Repository = "https://github.com/wisbech/swarmbook"
 Issues = "https://github.com/wisbech/swarmbook/issues"
 
+[tool.setuptools]
+packages = ["swarm"]
+
 [build-system]
 requires = ["setuptools", "wheel"]
 build-backend = "setuptools.build_meta"
