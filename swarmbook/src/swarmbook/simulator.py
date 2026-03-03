@@ -7,11 +7,11 @@ from typing import Optional, TYPE_CHECKING
 import random
 import math
 
+# Credit conversion factor: 1% return = 100 credits
+CREDIT_CONVERSION_FACTOR = 100
+
 if TYPE_CHECKING:
     from swarmbook.agent import Agent
-
-
-@dataclass
 class Trade:
     """A single trade"""
     agent: str
@@ -231,7 +231,7 @@ def run_tournament(swarm, steps_per_agent: int = 100) -> list[tuple["Agent", dic
         # Update agent state
         agent.state.wins += result['wins']
         agent.state.losses += result['losses']
-        agent.state.credits += result['total_return'] * 100  # Convert to credits
+        agent.state.credits += result['total_return'] * CREDIT_CONVERSION_FACTOR
     
     # Rank by total return
     results.sort(key=lambda x: x[1]['total_return'], reverse=True)

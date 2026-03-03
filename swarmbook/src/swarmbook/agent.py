@@ -2,7 +2,7 @@
 Agent - Markdown-defined autonomous agents with DNA
 """
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 import random
@@ -69,8 +69,8 @@ class AgentState:
     stuck_counter: int = 0
     last_action: str = "none"
     last_action_count: int = 0
-    created_at: datetime = field(default_factory=datetime.utcnow)
-    last_update: datetime = field(default_factory=datetime.utcnow)
+    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    last_update: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 @dataclass
@@ -117,7 +117,7 @@ class Agent:
             self.state.last_action_count = 1
         
         self.state.last_action = action
-        self.state.last_update = datetime.utcnow()
+        self.state.last_update = datetime.now(timezone.utc)
         
         return action
     

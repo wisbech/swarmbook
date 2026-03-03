@@ -9,7 +9,7 @@ import random
 
 from swarmbook.agent import Agent, create_pioneer
 from swarmbook.swarm import Swarm, Mission
-from swarmbook.simulator import run_tournament, SimulatedMarket
+from swarmbook.simulator import run_tournament, SimulatedMarket, CREDIT_CONVERSION_FACTOR
 
 
 def cmd_init(args):
@@ -105,7 +105,7 @@ def cmd_simulate(args):
         print(f"   Trades: {result['trades']}")
         
         # Award credits based on performance
-        credits_earned = result['total_return'] * 100
+        credits_earned = result['total_return'] * CREDIT_CONVERSION_FACTOR
         swarm.credits.award(agent.name, credits_earned, f"simulation reward")
     
     # Update rankings
@@ -193,7 +193,7 @@ def cmd_tournament(args):
         
         # Award credits
         for agent, result in results:
-            credits_earned = result['total_return'] * 100
+            credits_earned = result['total_return'] * CREDIT_CONVERSION_FACTOR
             swarm.credits.award(agent.name, credits_earned, "tournament")
         
         # Rank and select
